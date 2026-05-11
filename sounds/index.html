@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steam & Spices - Authentic Momo Experience</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@900&family=Fredoka+One&display=swap">
+    <link rel="icon" type="image/x-icon" href="https://cdn-icons-png.flaticon.com/512/3075/3075977.png">
+</head>
+<body data-theme="red">
+    <!-- Admin Login Overlay -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-login">
+            <h2><i class="fas fa-lock"></i> Login Portal</h2>
+            <div class="login-options">
+                <button class="login-option-btn active" onclick="setLoginType('owner')">
+                    <i class="fas fa-user-tie"></i> Owner Login
+                </button>
+                <button class="login-option-btn" onclick="setLoginType('rider')">
+                    <i class="fas fa-motorcycle"></i> Rider Login
+                </button>
+            </div>
+            <div id="ownerLogin" class="login-form">
+                <input type="text" id="adminUsername" placeholder="Owner Username">
+                <input type="password" id="adminPassword" placeholder="Owner Password">
+            </div>
+            <div id="riderLogin" class="login-form" style="display: none;">
+                <div class="rider-selection">
+                    <select id="riderSelect" class="rider-select">
+                        <option value="">Select Rider</option>
+                        <option value="rider01">Rider 1</option>
+                        <option value="rider02">Rider 2</option>
+                    </select>
+                    <input type="password" id="riderPassword" placeholder="Rider Password">
+                </div>
+            </div>
+            <button onclick="adminLogin()">Login</button>
+            <button onclick="closeAdminLogin()">Cancel</button>
+            <p class="admin-hint" id="loginHint">Owner Access Only</p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard" id="adminDashboard">
+        <div class="dashboard-header">
+            <div class="admin-time">
+                <h2><i class="fas fa-chart-line"></i> Admin Dashboard</h2>
+                <div id="adminDateTime"></div>
+            </div>
+            <div class="dashboard-buttons">
+                <button class="notification-btn" onclick="toggleAdminNotifications()" id="adminNotificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count" id="adminNotificationCount">0</span>
+                </button>
+                <button class="logout-btn" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+        
+        <!-- Admin Notifications Panel -->
+        <div class="admin-notifications-panel" id="adminNotificationsPanel">
+            <div class="admin-notifications-header">
+                <h3><i class="fas fa-bell"></i> Notifications</h3>
+                <button class="clear-notifications-btn" onclick="clearAdminNotifications()">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+            </div>
+            <div class="admin-notifications-list" id="adminNotificationsList">
+                <!-- Admin notifications will appear here -->
+                <div class="empty-notifications">
+                    <i class="fas fa-bell-slash"></i>
+                    <p>No notifications yet</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <h3><i class="fas fa-clock"></i> Recent Orders</h3>
+                    <p id="recentOrders">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-utensils"></i> Preparing</h3>
+                    <p id="preparingOrders">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-check-circle"></i> Completed</h3>
+                    <p id="completedOrders">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-rupee-sign"></i> Today's Revenue</h3>
+                    <p id="totalRevenue">₹0</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-motorcycle"></i> Delivery</h3>
+                    <p id="deliveryOrders">0</p>
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-box"></i> Item Stock Management</h3>
+                <div class="stock-management">
+                    <div class="stock-controls">
+                        <button class="stock-btn" onclick="enableAllItems()">
+                            <i class="fas fa-check-circle"></i> Enable All Items
+                        </button>
+                        <button class="stock-btn" onclick="disableAllItems()">
+                            <i class="fas fa-times-circle"></i> Disable All Items
+                        </button>
+                    </div>
+                    <div class="stock-items" id="stockItemsList">
+                        <!-- Stock items will be rendered here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-history"></i> Recent Orders (New)</h3>
+                <div class="orders-list" id="recentOrdersList">
+                    <!-- Recent orders will be rendered here -->
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-hourglass-half"></i> Preparing Orders</h3>
+                <div class="orders-list" id="preparingOrdersList">
+                    <!-- Preparing orders will be rendered here -->
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-check-circle"></i> Completed Orders</h3>
+                <div class="orders-list" id="completedOrdersList">
+                    <!-- Completed orders will be rendered here -->
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-times-circle"></i> Cancelled Orders</h3>
+                <div class="orders-list" id="cancelledOrdersList">
+                    <!-- Cancelled orders will be rendered here -->
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3><i class="fas fa-motorcycle"></i> Delivery Orders</h3>
+                <div class="delivery-stats">
+                    <div class="delivery-stat">
+                        <h4>Rider 1 Orders</h4>
+                        <p id="rider1Orders">0</p>
+                    </div>
+                    <div class="delivery-stat">
+                        <h4>Rider 2 Orders</h4>
+                        <p id="rider2Orders">0</p>
+                    </div>
+                </div>
+                <div class="orders-list" id="deliveryOrdersList">
+                    <!-- Delivery orders will be rendered here -->
+                </div>
+            </div>
+
+            <div class="admin-section" style="border: 2px solid #dc3545; background: #fff5f5;">
+                <h3 style="color: #dc3545;"><i class="fas fa-exclamation-triangle"></i> Danger Zone</h3>
+                <p style="margin-bottom: 15px; color: #666;">Warning: This will delete ALL orders and reset all revenue stats to zero. This action cannot be undone.</p>
+                <button class="action-btn cancel" onclick="clearAllData()" style="width: 100%; background: #dc3545; padding: 12px; font-size: 1rem;">
+                    <i class="fas fa-trash"></i> CLEAR ALL DATA & RESET SYSTEM
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rider Dashboard -->
+    <div class="rider-dashboard" id="riderDashboard">
+        <div class="dashboard-header">
+            <div class="rider-info">
+                <h2><i class="fas fa-motorcycle"></i> Rider Dashboard</h2>
+                <div id="riderName">Rider 1</div>
+            </div>
+            <button class="logout-btn" onclick="logoutRider()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="rider-stats">
+                <div class="stat-card">
+                    <h3><i class="fas fa-clock"></i> Assigned Orders</h3>
+                    <p id="assignedOrders">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-check-circle"></i> Delivered</h3>
+                    <p id="deliveredOrders">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-rupee-sign"></i> Today's Earnings</h3>
+                    <p id="riderEarnings">₹0</p>
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-list"></i> Assigned Orders</h3>
+                <div class="orders-list" id="riderOrdersList">
+                    <!-- Assigned orders will be rendered here -->
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h3><i class="fas fa-history"></i> Delivery History</h3>
+                <div class="orders-list" id="riderHistoryList">
+                    <!-- Delivery history will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- Rider Delivery Confirmation Modal -->
+<div class="rider-delivery-modal" id="riderDeliveryModal">
+    <div class="rider-delivery-content">
+        <div class="rider-delivery-header">
+            <h3><i class="fas fa-check-circle"></i> Confirm Delivery</h3>
+            <button class="close-rider-delivery" onclick="closeRiderDeliveryModal()">&times;</button>
+        </div>
+        <div class="rider-delivery-body">
+            <div class="delivery-customer-info">
+                <h4>Customer: <span id="deliveryCustomerName">-</span></h4>
+                <p>Order ID: <span id="deliveryOrderId">-</span></p>
+                <p>Amount: <span id="deliveryOrderAmount">₹0</span></p>
+            </div>
+            
+            <div class="scanner-image-section">
+                <h4><i class="fas fa-qrcode"></i> Payment QR Code</h4>
+                <div class="scanner-image-container">
+                    <!-- FIXED: Using local image file -->
+                    <img src="images/image.jpeg" alt="UPI Payment QR Code" class="scanner-image" id="scannerImage">
+                    <div class="scanner-overlay">
+                        <i class="fas fa-qrcode"></i>
+                        <p>Scan to pay via UPI</p>
+                    </div>
+                </div>
+                <div class="qr-details">
+                    <div class="qr-info">
+                        <p><i class="fas fa-rupee-sign"></i> <strong>UPI ID:</strong> 918091795788@ptyes</p>
+                        <p><i class="fas fa-store"></i> <strong>Merchant:</strong> Steam & Spices</p>
+                        <p><i class="fas fa-money-check-alt"></i> <strong>Amount to Pay:</strong> <span id="qrAmount">₹0</span></p>
+                    </div>
+                </div>
+                <div class="qr-instructions">
+                    <h5><i class="fas fa-info-circle"></i> How to pay:</h5>
+                    <ol>
+                        <li>Open any UPI app (Google Pay, PhonePe, Paytm, etc.)</li>
+                        <li>Tap on 'Scan QR Code' in the app</li>
+                        <li>Scan the QR code above</li>
+                        <li>Enter the amount shown and complete payment</li>
+                    </ol>
+                </div>
+                <p class="scanner-note"><i class="fas fa-shield-alt"></i> Only confirm after receiving payment from customer</p>
+            </div>
+            
+            <div class="delivery-confirmation-actions">
+                <button class="delivery-confirm-btn" onclick="confirmDeliveryPayment()">
+                    <i class="fas fa-check-circle"></i> Confirm Delivery & Payment
+                </button>
+                <button class="delivery-cancel-btn" onclick="closeRiderDeliveryModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Payment Method Modal -->
+    <div class="payment-method-modal" id="paymentMethodModal">
+        <div class="payment-method-content">
+            <div class="payment-method-header">
+                <h3><i class="fas fa-credit-card"></i> Choose Payment Method</h3>
+                <button class="close-payment-method" onclick="closePaymentMethodModal()">&times;</button>
+            </div>
+            <div class="payment-method-body">
+                <div class="total-display">
+                    <h4>Total Amount</h4>
+                    <p class="total-amount" id="modalTotalAmount">₹0</p>
+                </div>
+                
+                <div class="payment-options">
+                    <button class="payment-option" onclick="placeOrderWithPayment('cash')">
+                        <div class="payment-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="payment-info">
+                            <h4>Cash Payment</h4>
+                            <p>Pay when order is ready</p>
+                        </div>
+                    </button>
+                    
+                    <button class="payment-option" onclick="placeOrderWithPayment('online')">
+                        <div class="payment-icon">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <div class="payment-info">
+                            <h4>Online Payment</h4>
+                            <p>Pay via UPI apps</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPI Payment Modal -->
+    <div class="upi-payment-modal" id="upiPaymentModal">
+        <div class="upi-payment-content">
+            <div class="upi-payment-header">
+                <h3><i class="fas fa-wallet"></i> Pay via UPI</h3>
+                <button class="close-upi-payment" onclick="closeUPIPaymentModal()">&times;</button>
+            </div>
+            <div class="upi-payment-body">
+                <div class="amount-display">
+                    <h4>Amount to Pay</h4>
+                    <p class="amount-value" id="upiAmountValue">₹0</p>
+                </div>
+                
+                <div class="upi-options">
+                    <div class="upi-option" onclick="openUPIApp('googlepay')">
+                        <div class="upi-icon">
+                            <i class="fab fa-google-pay"></i>
+                        </div>
+                        <div class="upi-info">
+                            <h4>Google Pay</h4>
+                            <p>Open Google Pay app</p>
+                        </div>
+                    </div>
+                    
+                    <div class="upi-option" onclick="openUPIApp('phonepe')">
+                        <div class="upi-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="upi-info">
+                            <h4>PhonePe</h4>
+                            <p>Open PhonePe app</p>
+                        </div>
+                    </div>
+                    
+                    <div class="upi-option" onclick="openUPIApp('paytm')">
+                        <div class="upi-icon">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                        <div class="upi-info">
+                            <h4>Paytm</h4>
+                            <p>Open Paytm app</p>
+                        </div>
+                    </div>
+                    
+                    <div class="upi-option" onclick="openUPIApp('any')">
+                        <div class="upi-icon">
+                            <i class="fas fa-universal-access"></i>
+                        </div>
+                        <div class="upi-info">
+                            <h4>Any UPI App</h4>
+                            <p>Open any UPI app</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="upi-instructions">
+                    <h4><i class="fas fa-info-circle"></i> Instructions:</h4>
+                    <ol>
+                        <li>Click on your preferred UPI app</li>
+                        <li>App will open with payment details pre-filled</li>
+                        <li>Complete the payment in the app</li>
+                        <li>Return here and click "I Have Paid"</li>
+                    </ol>
+                </div>
+                
+                <div class="upi-actions">
+                    <button class="upi-action-btn primary" onclick="openAnyUPIApp()">
+                        <i class="fas fa-external-link-alt"></i> Open Any UPI App
+                    </button>
+                    <button class="upi-action-btn success" onclick="confirmUPIPayment()">
+                        <i class="fas fa-check-circle"></i> I Have Paid
+                    </button>
+                    <button class="upi-action-btn cancel" onclick="closeUPIPaymentModal()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Confirmation Modal -->
+    <div class="delivery-confirmation-modal" id="deliveryConfirmationModal">
+        <div class="delivery-confirmation-content">
+            <div class="delivery-confirmation-header">
+                <h3><i class="fas fa-truck"></i> Confirm Delivery Order</h3>
+                <button class="close-delivery-confirmation" onclick="closeDeliveryConfirmationModal()">&times;</button>
+            </div>
+            <div class="delivery-confirmation-body">
+                <div class="delivery-summary">
+                    <div class="summary-row">
+                        <span>Name:</span>
+                        <strong id="summaryName">-</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Phone:</span>
+                        <strong id="summaryPhone">-</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Address:</span>
+                        <strong id="summaryAddress">-</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Area:</span>
+                        <strong id="summaryArea">-</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery Charge:</span>
+                        <strong id="summaryCharge">₹0</strong>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Amount:</span>
+                        <strong id="summaryTotal">₹0</strong>
+                    </div>
+                </div>
+                
+                <div class="delivery-note">
+                    <p><i class="fas fa-info-circle"></i> Delivery orders are Cash on Delivery only.</p>
+                </div>
+                
+                <button class="confirm-delivery-btn" onclick="confirmDeliveryOrder()">
+                    <i class="fas fa-check-circle"></i> Confirm & Place Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container" id="mainContainer">
+        <header class="header">
+            <div class="logo-container">
+                <h1 class="logo">Steam & <span>Spices</span></h1>
+                <p class="tagline"><i class="fas fa-fire"></i> Authentic Momo Experience <i class="fas fa-fire"></i></p>
+            </div>
+            <button class="owner-btn" onclick="openAdminLogin()">
+                <i class="fas fa-user-tie"></i> Owner/Rider
+            </button>
+        </header>
+
+        <section class="spice-selector">
+            <div class="spice-header">
+                <i class="fas fa-pepper-hot"></i>
+                <h3>Choose Your Spice Level</h3>
+                <i class="fas fa-pepper-hot"></i>
+            </div>
+            <div class="spice-options">
+                <div class="spice-option" data-spice="mild" onclick="setSpiceLevel('mild')">
+                    <div class="spice-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="spice-info">
+                        <h4>Mild</h4>
+                        <p>Subtle & Aromatic</p>
+                    </div>
+                </div>
+                <div class="spice-option active" data-spice="medium" onclick="setSpiceLevel('medium')">
+                    <div class="spice-icon">
+                        <i class="fas fa-pepper-hot"></i>
+                    </div>
+                    <div class="spice-info">
+                        <h4>Medium</h4>
+                        <p>Perfect Balance</p>
+                    </div>
+                </div>
+                <div class="spice-option" data-spice="spicy" onclick="setSpiceLevel('spicy')">
+                    <div class="spice-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="spice-info">
+                        <h4>Spicy</h4>
+                        <p>Fire Experience</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="menu-section">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-utensils"></i> Our Specialties</h2>
+                <div class="current-spice">
+                    <span>Current Spice: <strong id="currentSpiceLevel">Medium</strong></span>
+                </div>
+            </div>
+            <div class="menu-items" id="menuItems">
+                <!-- Menu items will be rendered here by JavaScript -->
+            </div>
+        </section>
+
+        <section class="order-section">
+            <h2 class="section-title"><i class="fas fa-shopping-cart"></i> Your Order</h2>
+            <div class="order-summary">
+                <div class="customer-details">
+                    <div class="detail-row">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="customerName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="detail-row">
+                        <i class="fas fa-concierge-bell"></i>
+                        <div class="order-type">
+                            <button class="type-btn active" data-type="dine-in" onclick="setOrderType('dine-in')">
+                                <i class="fas fa-chair"></i> Dine In
+                            </button>
+                            <button class="type-btn" data-type="takeaway" onclick="setOrderType('takeaway')">
+                                <i class="fas fa-shopping-bag"></i> Take Away
+                            </button>
+                            <button class="type-btn" data-type="delivery" onclick="setOrderType('delivery')">
+                                <i class="fas fa-motorcycle"></i> Home Delivery
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="delivery-details" id="deliveryDetails" style="display: none;">
+                        <div class="delivery-section-title">
+                            <i class="fas fa-truck"></i> Delivery Information
+                        </div>
+                        <div class="detail-row">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="customerPhone" placeholder="Phone number (10 digits)" maxlength="10">
+                        </div>
+                        <div class="detail-row">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <textarea id="deliveryAddress" placeholder="Complete delivery address" rows="3"></textarea>
+                        </div>
+                        <div class="detail-row">
+                            <i class="fas fa-map-pin"></i>
+                            <select id="deliveryArea" class="delivery-select" onchange="updateDeliveryCharge()">
+                                <option value="">Select Delivery Area</option>
+                                <option value="within-nahan">Within Nahan (₹30)</option>
+                                <option value="outside-nahan">Outside Nahan (₹50)</option>
+                            </select>
+                        </div>
+                        <div class="delivery-charge-info" id="deliveryChargeInfo">
+                            <p><i class="fas fa-info-circle"></i> Delivery Charges: <span id="deliveryCharge">₹0</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-items-container">
+                    <div class="order-items-header">
+                        <h4><i class="fas fa-list"></i> Order Items</h4>
+                        <span id="itemCount">0 items</span>
+                    </div>
+                    <div class="order-items" id="orderItems">
+                        <div class="empty-order">
+                            <i class="fas fa-shopping-cart"></i>
+                            <p>Your cart is empty</p>
+                            <small>Add items from the menu</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-footer">
+                    <div class="order-total">
+                        <span>Total Amount:</span>
+                        <span class="total-amount" id="grandTotal">₹0</span>
+                    </div>
+                    
+                    <!-- Complete Order Button -->
+                    <div class="complete-order-section">
+                        <button class="complete-order-btn" id="completeOrderBtn" onclick="completeOrderProcess()">
+                            <i class="fas fa-paper-plane"></i> COMPLETE ORDER
+                        </button>
+                        <p class="order-hint">Review your order before confirming</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h3>Steam & Spices</h3>
+                    <p>Crafting perfect momos since 2018</p>
+                </div>
+                <div class="footer-info">
+                    <p><i class="fas fa-clock"></i> 11:00 AM - 11:00 PM</p>
+                    <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+                    <p><i class="fas fa-motorcycle"></i> Home Delivery Available</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 Steam & Spices | Made with <i class="fas fa-heart"></i> for food lovers</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Customer Notification -->
+    <div class="customer-notification" id="customerNotification">
+        <div class="notification-content">
+            <div class="notification-header">
+                <i class="fas fa-bell"></i>
+                <h3>Order Update</h3>
+                <button class="close-notification" onclick="closeNotification()">&times;</button>
+            </div>
+            <div class="notification-body" id="notificationBody">
+                <!-- Notification content will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader">
+            <div class="loader-icon">
+                <i class="fas fa-pepper-hot"></i>
+            </div>
+            <div class="loader-text">Steaming your experience...</div>
+        </div>
+    </div>
+
+    <!-- Audio element for order sound -->
+    <audio id="orderSound" preload="auto">
+        <source src="sounds/beep.wav" type="audio/wav">
+    </audio>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
